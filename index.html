@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿兜</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #4a3f33;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(circle at 30% 18%, #f8efe3 0%, #eee3d5 58%, #e5d6c4 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%; max-width: 392px; height: 100%; max-height: 626px;
+    background: rgba(255,253,249,.95);
+    border-radius: 24px;
+    box-shadow: 0 22px 52px rgba(120,92,62,.22), 0 2px 8px rgba(120,92,62,.08);
+    border: 1px solid rgba(255,255,255,.85);
+    display: flex; flex-direction: column;
+    padding: 16px 16px 14px;
+    overflow: hidden;
+  }
+
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex: none; }
+  .brand { padding-top: 6px; }
+  .name { font-size: 17px; font-weight: 600; letter-spacing: .5px; color: #5c4a37; }
+  .sub { font-size: 11.5px; color: #a5937d; margin-top: 3px; }
+
+  .avatar {
+    position: relative; width: 74px; flex: none;
+    cursor: pointer; user-select: none; transform-origin: 50% 90%;
+    filter: drop-shadow(0 8px 12px rgba(140,110,80,.2));
+  }
+  .bob { position: relative; animation: breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .layer { width: 100%; display: block; }
+  .puff { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .16s ease; }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(1.5px) scaleY(.988); }
+  }
+  @keyframes jump {
+    0% { transform: translateY(0) scaleY(1); }
+    28% { transform: translateY(-12px) scaleY(1.05); }
+    55% { transform: translateY(0) scaleY(.96); }
+    72% { transform: translateY(-6px) scaleY(1.02); }
+    100% { transform: translateY(0) scaleY(1); }
+  }
+  @keyframes spit {
+    0% { transform: scale(1) translateY(0); }
+    22% { transform: scale(1.1) translateY(2px); }
+    46% { transform: scale(.92) translateY(-10px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+  @keyframes press {
+    0% { transform: scaleY(1) translateY(0); }
+    38% { transform: scaleY(.9) translateY(3px); }
+    100% { transform: scaleY(1) translateY(0); }
+  }
+  .act-jump { animation: jump .9s ease-out; }
+  .act-spit { animation: spit .55s ease-out; }
+  .act-press { animation: press .35s ease-out; }
+
+  .bubble {
+    position: absolute; right: 14px; top: 92px; max-width: 248px;
+    background: #6b5641; color: #fff8ee;
+    border-radius: 14px 14px 4px 14px;
+    padding: 9px 13px; font-size: 13px; line-height: 1.6;
+    box-shadow: 0 10px 24px rgba(90,70,45,.24);
+    opacity: 0; transform: translateY(-6px) scale(.96);
+    transition: opacity .2s ease, transform .2s ease;
+    pointer-events: none; z-index: 20;
+  }
+  .bubble.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .bubble::after {
+    content: ""; position: absolute; right: 24px; top: -5px;
+    width: 11px; height: 11px; background: #6b5641; transform: rotate(45deg); border-radius: 2px;
+  }
+  .bubble-btns { display: flex; gap: 7px; margin-top: 9px; }
+  .bubble-btns button {
+    flex: 1; border: 1px solid rgba(255,248,238,.5); border-radius: 9px;
+    padding: 6px 0; font-size: 12px; cursor: pointer; font-family: inherit;
+    background: transparent; color: #fff8ee;
+  }
+  .bubble-btns button:first-child { background: #fff8ee; color: #6b5641; border-color: #fff8ee; }
+
+  .bar { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 8px; flex: none; }
+  .stat { font-size: 12px; color: #8a7763; }
+  .qbtn {
+    border: none; background: rgba(201,168,124,.16); color: #8a6f4b;
+    font-size: 11.5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    transition: all .2s;
+  }
+  .qbtn:hover { background: rgba(201,168,124,.28); }
+  .qbtn.on { background: #8a6f4b; color: #fff8ee; }
+
+  .list { flex: 1; overflow-y: auto; min-height: 0; margin: 0 0 10px; padding: 0; list-style: none; }
+  .list::-webkit-scrollbar { width: 4px; }
+  .list::-webkit-scrollbar-thumb { background: #e2d2bb; border-radius: 2px; }
+  .item { display: flex; align-items: center; gap: 9px; padding: 9px 2px; border-bottom: 1px dashed rgba(200,180,155,.32); }
+  .item:last-child { border-bottom: none; }
+  .ck {
+    width: 19px; height: 19px; flex: none; border-radius: 50%;
+    border: 1.6px solid #d8c3a6; cursor: pointer; transition: all .18s; background: #fff; position: relative;
+  }
+  .ck:hover { border-color: #c9a87c; transform: scale(1.08); }
+  .txt { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.5; word-break: break-word; cursor: text; }
+  .edit-input {
+    flex: 1; min-width: 0; border: 1px solid #d3b28a; background: #fff;
+    border-radius: 7px; padding: 3px 7px; font-size: 13.5px; color: #4a3f33;
+    outline: none; font-family: inherit;
+  }
+  .act {
+    border: none; background: rgba(201,168,124,.16); color: #9c7c53; font-size: 10.5px;
+    cursor: pointer; padding: 3px 7px; border-radius: 6px; font-family: inherit; line-height: 1.2;
+    transition: background .18s, color .18s;
+  }
+  .act:hover { background: rgba(201,168,124,.32); color: #7d5f3d; }
+  .sec {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: #a58966; padding: 9px 2px 5px; cursor: pointer;
+    border-top: 1px dashed rgba(200,180,155,.42); margin-top: 5px;
+  }
+  .sec:hover { color: #8a6f4b; }
+  .sub-item {
+    display: flex; align-items: center; gap: 8px; padding: 6px 2px;
+    font-size: 12px; color: #9c8b76; border-bottom: 1px dashed rgba(200,180,155,.18);
+  }
+  .sub-item .s-txt { flex: 1; word-break: break-word; }
+  .sub-item .s-tm { font-size: 10px; color: #bfa987; }
+  .toast {
+    position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(8px);
+    background: #6b5641; color: #fff8ee; font-size: 12px; padding: 8px 10px 8px 14px;
+    border-radius: 999px; box-shadow: 0 8px 20px rgba(90,70,45,.28);
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease; z-index: 30; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast button {
+    border: none; background: #fff8ee; color: #6b5641; font-size: 11.5px;
+    padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .tm { font-size: 10.5px; color: #b09574; background: rgba(201,168,124,.14); padding: 2px 6px; border-radius: 6px; }
+  .del { border: none; background: none; color: #cbb79c; font-size: 15px; cursor: pointer; padding: 0 2px; opacity: .45; transition: opacity .18s; }
+  .item:hover .del { opacity: 1; }
+  .del:hover { color: #a8886a; }
+  .item.done .txt { text-decoration: line-through; color: #b6a58f; }
+  .item.done .ck { background: #c9a87c; border-color: #c9a87c; }
+  .item.done .ck::after { content: "✓"; position: absolute; inset: 0; text-align: center; line-height: 16px; color: #fff; font-size: 11px; }
+  .empty { font-size: 12.5px; color: #b6a58f; text-align: center; padding: 26px 0; line-height: 1.9; }
+  .empty .hint { font-size: 11.5px; color: #c4ac8d; }
+
+  .carry {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(201,168,124,.15); border-radius: 11px;
+    padding: 8px 11px; margin: 0 0 9px; font-size: 11.5px; color: #8a6f4b; flex: none;
+  }
+  .carry.show { display: flex; }
+  .carry-btns { display: flex; gap: 10px; flex: none; }
+
+  .add { display: flex; gap: 6px; flex: none; }
+  .add input[type="text"] {
+    flex: 1; min-width: 0; border: 1px solid #e8dac6; background: #fff;
+    border-radius: 11px; padding: 9px 11px; font-size: 13px; color: #4a3f33;
+    outline: none; font-family: inherit;
+  }
+  .add input[type="text"]:focus { border-color: #d3b28a; }
+  .add input[type="time"] {
+    width: 72px; border: 1px solid #e8dac6; background: #fff; border-radius: 11px;
+    padding: 8px 4px; font-size: 11.5px; color: #7d6a55; outline: none; font-family: inherit;
+  }
+  .add button {
+    border: none; background: #c9a87c; color: #fff; border-radius: 11px;
+    padding: 0 13px; font-size: 13px; cursor: pointer; transition: background .2s; white-space: nowrap;
+  }
+  .add button:hover { background: #bb9668; }
+  .add button:disabled { background: #ddcdb6; cursor: not-allowed; }
+
+  .acts { display: flex; gap: 7px; margin-top: 9px; flex: none; }
+  .acts button { flex: 1; border: none; border-radius: 12px; padding: 9px 0; font-size: 12.5px; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .btn-main { background: #c9a87c; color: #fff; }
+  .btn-main:hover { background: #bb9668; }
+  .btn-main.on { background: #a68c6a; }
+  .btn-ghost { background: rgba(201,168,124,.14); color: #8a6f4b; }
+  .btn-ghost:hover { background: rgba(201,168,124,.26); }
+
+  .foot { margin-top: 8px; font-size: 11px; color: #a5937d; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; min-height: 16px; }
+  .foot-right { display: flex; gap: 10px; flex: none; }
+  .mini {
+    border: none; background: none; color: #a58966; font-size: 11px;
+    cursor: pointer; padding: 0; font-family: inherit; white-space: nowrap;
+    text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px;
+  }
+  .mini:hover { color: #8a6f4b; }
+
+  /* 常驻提醒条 */
+  .alertbar {
+    display: none; align-items: center; gap: 8px; flex: none;
+    margin: 2px 0 4px; padding: 9px 10px; border-radius: 10px;
+    background: rgba(214,150,74,.15); border-left: 3px solid #d6964a;
+    font-size: 12px; color: #855f2e; line-height: 1.45;
+  }
+  .alertbar.show { display: flex; }
+  .alertbar.over { background: rgba(192,90,60,.14); border-left-color: #c05a3c; color: #9c4a30; }
+  .alertbar .ab-txt { flex: 1; min-width: 0; word-break: break-word; }
+  .alertbar button {
+    border: none; border-radius: 7px; font-size: 11px; padding: 4px 8px;
+    cursor: pointer; font-family: inherit; white-space: nowrap; flex: none;
+  }
+  .alertbar .ab-done { background: #d6964a; color: #fff; }
+  .alertbar.over .ab-done { background: #c05a3c; }
+  .alertbar .ab-later { background: rgba(255,255,255,.75); color: #855f2e; }
+
+  /* 每日试听引导 */
+  .listen {
+    display: none; align-items: center; gap: 8px; flex: none;
+    font-size: 11.5px; color: #a58966; padding: 4px 2px 6px;
+  }
+  .listen.show { display: flex; }
+  .listen .l-txt { flex: 1; }
+  .listen button {
+    border: none; border-radius: 7px; font-size: 11px; padding: 4px 8px;
+    cursor: pointer; font-family: inherit; white-space: nowrap; flex: none;
+  }
+  .listen .l-play { background: rgba(201,168,124,.3); color: #7d5f3d; }
+  .listen .l-ok { background: none; color: #b3a08a; }
+
+  /* 到点未处理的那一行 */
+  .item.flag { border-left: 3px solid #d6964a; margin-left: -5px; padding-left: 4px; background: rgba(214,150,74,.07); border-radius: 4px; }
+  .item.flag.over { border-left-color: #c05a3c; background: rgba(192,90,60,.07); }
+  .item.flag .tm { color: #8a5f2a; background: rgba(214,150,74,.22); }
+
+  @media (max-width: 430px) {
+    body { padding: 0; }
+    .card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="panel">
+    <div class="head">
+      <div class="brand">
+        <div class="name">阿兜</div>
+        <div class="sub" id="tip">有事丢给它，阿兜替你兜着</div>
+      </div>
+      <div class="avatar" id="adou">
+        <div class="bob">
+          <img class="layer idle" id="imgIdle" src="assets/hamster-idle.png" alt="阿兜">
+          <img class="layer puff" id="imgPuff" src="assets/hamster-puff.png" alt="">
+        </div>
+      </div>
+    </div>
+
+    <div class="bubble" id="bubble">
+      <span id="bubbleText"></span>
+      <div class="bubble-btns" id="bubbleBtns"></div>
+    </div>
+
+    <div class="bar">
+      <span class="stat" id="stat">今天还没安排</span>
+      <button class="qbtn" id="quietBtn">今天别烦我</button>
+    </div>
+
+    <div class="carry" id="carryBar">
+      <span id="carryText"></span>
+      <span class="carry-btns">
+        <button class="mini" id="carryYes">接着做</button>
+        <button class="mini" id="carryNo">算了</button>
+      </span>
+    </div>
+
+    <div class="alertbar" id="alertBar">
+      <span class="ab-txt" id="alertText"></span>
+      <button class="ab-done" id="alertDone">做完了</button>
+      <button class="ab-later" id="alertLater">先放放</button>
+    </div>
+
+    <div class="listen" id="listen">
+      <span class="l-txt">先点一下？确认阿兜叫得醒你</span>
+      <button class="l-play" id="listenPlay">试听</button>
+      <button class="l-ok" id="listenOk">听到了</button>
+    </div>
+
+    <ul class="list" id="list"></ul>
+
+    <div class="add">
+      <input type="text" id="textInput" placeholder="今天要做什么？" maxlength="24">
+      <input type="time" id="timeInput" title="可选：到点提醒">
+      <button id="addBtn">丢给它</button>
+    </div>
+
+    <div class="acts">
+      <button class="btn-main" id="workBtn">我开始干活了</button>
+      <button class="btn-ghost" id="avoidBtn">今天不想动</button>
+    </div>
+
+    <div class="foot">
+      <span id="sitInfo"></span>
+      <span class="foot-right">
+        <button class="mini" id="calBtn">📅 记进日历</button>
+        <button class="mini" id="testDrum">🔔 试听提示音</button>
+      </span>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "adou_state_v3";
+  var MAX = 5;
+  var todayStr = function () {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  };
+  function dayStr(offset) {
+    var d = new Date();
+    d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function parseDate(s) {
+    var p = String(s).split("-");
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  var state = { date: todayStr(), todos: [], doneToday: 0, quiet: false, avoidCount: 0, workingSince: null, sitNotified: false, carry: false, tip: true, shelved: [], doneList: [], openShelve: false, openDone: false, listenDate: "" };
+
+  var LINES = {
+    record: ["%n条，阿兜兜着了。", "行，都塞住了，你别管了。", "%n条。阿兜记着。"],
+    doneSmall: ["收到。", "走了一条。", "嗯，少一条了。"],
+    doneBig: ["这个你拖了三天，还是做了。", "今天最烦的那条，没了。", "上午你说不想动的那条，现在清了。"],
+    doneAll: ["全清了。今天这一整天，你都在。", "%n条，一条没剩。阿兜没白蹲着。", "清完了。……阿兜有点高兴。"],
+    sit: ["你坐了五十分钟了，起来晃两下。", "站起来，就一分钟。", "椅子有点烫了——起来站一分钟？"],
+    avoid: ["收到。不做也行，阿兜不催。", "那先放着。阿兜就在这儿。", "行。那今天就算了吧。"],
+    avoidStepGeneral: ["不用做好，先做一点就行。", "慢慢来，阿兜不催。", "先动一下，做砸了也没关系。", "先挑最小的一块做，做完就停。", "今天只做五分钟，五分钟就行。", "不用一次做完，做一点算一点。"],
+    avoidStepExec: ["要不先只做第一步？做完就停。", "先写个烂的，能看就行。", "打开它，写一行就关。"],
+    avoidStepEvent: ["不用准备好，人到就行。", "就说三句，说完就过去了。", "这半小时过去就结束了，不用表现多好。", "就当去走个过场。"],
+    full: ["满了，%m 条。先搁一条，位置就空出来了。", "今天 %m 条了，阿兜兜兜兜不住。挑一件先搁着？", "排满了。点一下右边那个「搁」，先放一放。"],
+    remind2: ["再提一下：%t。这是最后一遍。", "还是那条：%t。阿兜说完就不催了。", "%t。阿兜第二遍，也是最后一遍。"],
+    askDeadline1: ["%t 截止。这个弄完了吗？", "一小时后 %t 截止，弄完没？", "快到点了，%t 截止——弄完了吧？"],
+    askDeadline2: ["还有半小时，%t 截止。", "半小时后 %t 截止，弄完了吗？", "半小时。%t 截止，弄完没？"],
+    askDeadline3: ["最后十分钟。%t 截止。", "十分钟了，%t 截止，弄完没？", "时间快到了，%t 截止。"],
+    notYet: ["行，阿兜再等等。", "那就再缓一会儿。", "知道了，还没弄完。阿兜记着。"],
+    pointOn: ["%t 到了。", "%t 了，该做这件事了。", "到 %t 了。"],
+    poke: ["阿兜在。", "嗯？", "敲了一下。"]
+  };
+
+  var recent = {};
+  function pick(group) {
+    var arr = LINES[group];
+    var used = recent[group] || [];
+    var avail = arr.filter(function (s) { return used.indexOf(s) === -1; });
+    if (!avail.length) { avail = arr.slice(); used.length = 0; }
+    var s = avail[Math.floor(Math.random() * avail.length)];
+    used.push(s);
+    if (used.length > 2) used.shift();
+    recent[group] = used;
+    return s;
+  }
+
+  // 第一版：不想动时不猜具体是哪一件，只说通用的话（猜错的代价比不说更大）
+  function stepLine() {
+    return pick("avoidStepGeneral");
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  var PERIOD = { "早晨": 8, "早上": 8, "中午": 12, "下午": 14, "晚上": 20 };
+
+  var CN = { "零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10 };
+
+  function cnNum(s) {
+    if (s.indexOf("十") === -1) {
+      if (s.length === 1) return CN[s];
+      return null;
+    }
+    var p = s.split("十");
+    var hi = p[0] === "" ? 1 : (p[0].length === 1 ? CN[p[0]] : null);
+    var lo = p[1] === "" ? 0 : (p[1].length === 1 ? CN[p[1]] : null);
+    if (hi === null || lo === null || typeof hi === "undefined" || typeof lo === "undefined") return null;
+    return hi * 10 + lo;
+  }
+
+  // 把「六点半」「十二点」「九点二十」这类中文数字改成阿拉伯数字
+  function normCN(raw) {
+    var s = raw.replace(/[零一二两三四五六七八九十]+(?=\s*[点时:：])/g, function (m) {
+      var n = cnNum(m);
+      return n === null ? m : String(n);
+    });
+    s = s.replace(/([点:：]\s*)([零一二两三四五六七八九十]+)/g, function (all, head, m) {
+      var n = cnNum(m);
+      return n === null ? all : head + String(n);
+    });
+    return s;
+  }
+
+  var NIGHT = /(凌晨|半夜|深夜|夜里)/;
+
+  function parseTask(input) {
+    var raw = normCN(input);
+    var h = -1, mi = 0, period = null;
+    Object.keys(PERIOD).forEach(function (p) {
+      if (period === null && raw.indexOf(p) !== -1) period = p;
+    });
+    var m1 = raw.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})/);
+    var m2 = raw.match(/(\d{1,2})\s*点\s*半/);
+    var m3 = raw.match(/(\d{1,2})\s*点\s*(\d{1,2})?\s*分?/);
+
+    if (m1) { h = parseInt(m1[1], 10); mi = parseInt(m1[2], 10); }
+    else if (m2) { h = parseInt(m2[1], 10); mi = 30; }
+    else if (m3) { h = parseInt(m3[1], 10); mi = m3[2] ? parseInt(m3[2], 10) : 0; }
+
+    var dayOffset = 0;
+    if (raw.indexOf("大后天") !== -1) dayOffset = 3;
+    else if (raw.indexOf("后天") !== -1) dayOffset = 2;
+    else if (raw.indexOf("明天") !== -1 || raw.indexOf("明日") !== -1) dayOffset = 1;
+
+    var now = new Date();
+    var explicitToday = /(今天|今日|今早|今晚|今夜)/.test(raw);
+    var explicitDay = /(大后天|后天|明天|明日)/.test(raw);
+
+    if (h < 0) {
+      if (!period) return null;
+      h = PERIOD[period]; mi = 0;
+    } else if (period) {
+      if (PERIOD[period] >= 12 && h < 12) h += 12;
+      else if (period === "中午" && h < 11) h += 12;
+      if (period === "晚上" && h === 12) h = 0;
+    } else if (!explicitDay && !m1) {
+      // 没写上午/下午、也没写哪天、还不是 11:30 这种精确写法：
+      // 8点可能是今天上午8点、今天晚上8点、明天上午8点——谁先到算谁
+      var cands = [];
+      if (NIGHT.test(raw)) {
+        cands = [{ off: 0, H: h }, { off: 1, H: h }];
+      } else if (h >= 1 && h <= 11) {
+        cands = [{ off: 0, H: h }, { off: 0, H: h + 12 }, { off: 1, H: h }];
+      } else {
+        cands = [{ off: 0, H: h }, { off: 1, H: h }];
+      }
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cd = new Date();
+        cd.setDate(cd.getDate() + cands[ci].off);
+        cd.setHours(cands[ci].H, mi, 0, 0);
+        // 留 2 分钟容差：正好现在写"9点"，就当我就是9点这件事
+        if (cd.getTime() > now.getTime() - 120000) {
+          dayOffset = cands[ci].off;
+          h = cands[ci].H;
+          break;
+        }
+      }
+    }
+    if (h > 23 || mi > 59) return null;
+
+    // 没写"今天"的，说的时间已经过去了，就顺延到明天（而不是当场沉默）
+    if (dayOffset === 0 && !explicitToday) {
+      var t0 = new Date(); t0.setHours(h, mi, 0, 0);
+      if (t0.getTime() <= now.getTime() - 120000) dayOffset = 1;
+    }
+
+    var isDeadline = raw.indexOf("截止") !== -1 ||
+      (raw.indexOf("前") !== -1 && /(完成|交|提交|上传|填|弄完|办完|做完)/.test(raw));
+
+    return {
+      time: pad2(h) + ":" + pad2(mi),
+      kind: isDeadline ? "deadline" : "point",
+      dayOffset: dayOffset
+    };
+  }
+  var actx = null, audioFailed = false, unlocked = false;
+  function ensureAudio() {
+    if (!actx) {
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        actx = new C();
+      } catch (e) { actx = null; audioFailed = true; }
+    }
+    if (!actx) return;
+    if (actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
+    if (!unlocked) {
+      unlocked = true;
+      try {
+        var uo = actx.createOscillator(), ug = actx.createGain();
+        ug.gain.value = 0.0001;
+        uo.connect(ug); ug.connect(actx.destination);
+        uo.start(); uo.stop(actx.currentTime + 0.02);
+      } catch (e) {}
+    }
+  }
+  // 木块"笃"：一段极短的带通噪声（木头的击打感）+ 两个快速衰减的谐振音
+  function oneKnock(delay, freq, gainVal) {
+    if (!actx) return;
+    var t0 = actx.currentTime + (delay || 0);
+    var gv = gainVal || 0.6;
+
+    try {
+      var len = Math.floor(actx.sampleRate * 0.05);
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4);
+      }
+      var src = actx.createBufferSource();
+      src.buffer = buf;
+      var bp = actx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = freq * 1.9;
+      bp.Q.value = 4.5;
+      var ng = actx.createGain();
+      ng.gain.value = gv * 0.85;
+      src.connect(bp); bp.connect(ng); ng.connect(actx.destination);
+      src.start(t0);
+    } catch (e) {}
+
+    var o1 = actx.createOscillator(), g1 = actx.createGain();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(freq, t0);
+    o1.frequency.exponentialRampToValueAtTime(freq * 0.86, t0 + 0.05);
+    g1.gain.setValueAtTime(0, t0);
+    g1.gain.linearRampToValueAtTime(gv, t0 + 0.004);
+    g1.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.17);
+    o1.connect(g1); g1.connect(actx.destination);
+    o1.start(t0); o1.stop(t0 + 0.2);
+
+    var o2 = actx.createOscillator(), g2 = actx.createGain();
+    o2.type = "triangle";
+    o2.frequency.setValueAtTime(freq * 2.7, t0);
+    g2.gain.setValueAtTime(0, t0);
+    g2.gain.linearRampToValueAtTime(gv * 0.33, t0 + 0.003);
+    g2.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.07);
+    o2.connect(g2); g2.connect(actx.destination);
+    o2.start(t0); o2.stop(t0 + 0.1);
+  }
+  function drum(times) {
+    ensureAudio();
+    if (!actx) {
+      if (!audioFailed) { audioFailed = true; say("这台设备暂时不让播放声音，气泡还是会照常来的。"); }
+      return;
+    }
+    if (times === 1) { oneKnock(0, 780, 0.6); oneKnock(0.16, 650, 0.5); }
+    else if (times === 2) { oneKnock(0, 800, 0.6); oneKnock(0.14, 690, 0.52); oneKnock(0.28, 600, 0.44); }
+    else { oneKnock(0, 820, 0.55); oneKnock(0.12, 740, 0.5); oneKnock(0.24, 680, 0.46); oneKnock(0.36, 620, 0.4); }
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var adou = $("adou"), imgPuff = $("imgPuff"), panel = $("panel"), bubble = $("bubble"),
+      bubbleText = $("bubbleText"), list = $("list"), stat = $("stat"),
+      textInput = $("textInput"), timeInput = $("timeInput"), addBtn = $("addBtn"),
+      workBtn = $("workBtn"), avoidBtn = $("avoidBtn"), quietBtn = $("quietBtn"),
+      sitInfo = $("sitInfo"), testDrum = $("testDrum"),
+      carryBar = $("carryBar"), carryText = $("carryText"), carryYes = $("carryYes"), carryNo = $("carryNo"),
+      bubbleBtns = $("bubbleBtns"), calBtn = $("calBtn"),
+      alertBar = $("alertBar"), alertText = $("alertText"), alertDone = $("alertDone"),
+      alertLater = $("alertLater"), listenRow = $("listen"), listenPlay = $("listenPlay"), listenOk = $("listenOk");
+
+  /* ---------- 标签标题闪 / 图标 / 系统通知 ---------- */
+  var origTitle = document.title || "阿兜";
+  var titleTimer = null, titleHot = false, favLink = null, alertOn = false;
+  var RED_DOT = "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+    '<circle cx="16" cy="16" r="14" fill="#c05a3c"/>' +
+    '<circle cx="16" cy="13" r="5" fill="#fff"/></svg>');
+
+  function setFavicon(on) {
+    try {
+      if (!on) {
+        if (favLink) { favLink.parentNode.removeChild(favLink); favLink = null; }
+        return;
+      }
+      if (!favLink) {
+        favLink = document.createElement("link");
+        favLink.rel = "icon";
+        document.head.appendChild(favLink);
+      }
+      favLink.href = RED_DOT;
+    } catch (e) {}
+  }
+
+  function startTitleFlash(text) {
+    alertOn = true;
+    setFavicon(true);
+    var t = "⏰ " + text;
+    if (titleTimer) { clearInterval(titleTimer); }
+    titleHot = true;
+    document.title = t;
+    titleTimer = setInterval(function () {
+      titleHot = !titleHot;
+      document.title = titleHot ? t : origTitle;
+    }, 1100);
+  }
+  function stopTitleFlash() {
+    alertOn = false;
+    if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+    document.title = origTitle;
+    setFavicon(false);
+  }
+
+  function askNotify() {
+    try {
+      if (typeof Notification === "undefined") return;
+      if (Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+    } catch (e) {}
+  }
+  function sysNotify(t, titleText) {
+    try {
+      if (typeof Notification === "undefined") return false;
+      if (Notification.permission !== "granted") return false;
+      var n = new Notification("阿兜 · " + titleText, {
+        body: t.text,
+        tag: "adou-" + t.id,
+        renotify: true,
+        requireInteraction: true
+      });
+      n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+      return true;
+    } catch (e) { return false; }
+  }
+
+  var sayTimer = null, hoverBubble = false;
+
+  function clearBtns() { bubbleBtns.innerHTML = ""; }
+
+  function sayAction(text, opts) {
+    bubbleText.textContent = text;
+    bubbleBtns.innerHTML = "";
+    if (opts) {
+      opts.forEach(function (o) {
+        var b = document.createElement("button");
+        b.textContent = o.label;
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          clearBtns();
+          o.fn();
+        });
+        bubbleBtns.appendChild(b);
+      });
+    }
+    bubble.classList.add("show");
+    clearTimeout(sayTimer);
+    if (!opts) {
+      sayTimer = setTimeout(function () {
+        if (!hoverBubble) bubble.classList.remove("show");
+      }, 15000);
+    }
+  }
+
+  function say(text) {
+    if (!text) return;
+    sayAction(text, null);
+  }
+
+  function anim(cls) {
+    adou.classList.remove("act-jump", "act-spit", "act-press");
+    void adou.offsetWidth;
+    adou.classList.add(cls);
+    setTimeout(function () { adou.classList.remove(cls); }, 950);
+  }
+  function puff(on) { imgPuff.style.opacity = on ? "1" : "0"; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function rollOver() {
+    var rest = state.todos.filter(function (t) { return !t.done; });
+    state.todos = rest;
+    state.carry = rest.length > 0;
+    state.date = todayStr();
+    state.doneToday = 0;
+    state.avoidCount = 0;
+    state.workingSince = null;
+    state.sitNotified = false;
+    state.tip = false;
+    state.doneList = [];
+    state.openDone = false;
+    rest.forEach(function (t) {
+      t.remindStage = 0; t.notifyCount = 0; t.alertOn = false; t.alertMuted = false;
+    });
+    if (!Array.isArray(state.shelved)) state.shelved = [];
+    state.shelved.forEach(function (t) { t.remindStage = 0; t.notifyCount = 0; });
+    save();
+  }
+
+  function ensureToday() {
+    if (state.date === todayStr()) return false;
+    rollOver();
+    return true;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s) return;
+      state = s;
+      if (!Array.isArray(state.todos)) state.todos = [];
+      if (!Array.isArray(state.shelved)) state.shelved = [];
+      if (!Array.isArray(state.doneList)) state.doneList = [];
+      if (typeof state.tip !== "boolean") state.tip = false;
+      if (typeof state.openShelve !== "boolean") state.openShelve = false;
+      if (typeof state.openDone !== "boolean") state.openDone = false;
+      if (typeof state.listenDate !== "string") state.listenDate = "";
+      if (state.date !== todayStr()) rollOver();
+    } catch (e) {}
+  }
+
+  function remain() { return state.todos.filter(function (t) { return !t.done; }).length; }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+    });
+  }
+
+  function dayLabel(t) {
+    if (!t.date || t.date === todayStr()) return "";
+    var a = parseDate(t.date);
+    var b = new Date(); b.setHours(0, 0, 0, 0);
+    var diff = Math.round((a - b) / 86400000);
+    if (diff === 1) return "明天 ";
+    if (diff === 2) return "后天 ";
+    return (a.getMonth() + 1) + "/" + a.getDate() + " ";
+  }
+
+  function itemHtml(t) {
+    var cls = "item";
+    if (!t.done && t.alertOn) {
+      cls += " flag";
+      if (t.time && Date.now() >= timeToMs(t)) cls += " over";
+    }
+    return '<li class="' + cls + '" data-id="' + t.id + '">' +
+      '<span class="ck" data-act="done"></span>' +
+      '<span class="txt">' + esc(t.text) + "</span>" +
+      (t.time ? '<span class="tm">' + esc(dayLabel(t)) + esc(t.time) + (t.kind === "deadline" ? " 截止" : "") + "</span>" : "") +
+      '<button class="act" data-act="shelve">搁</button>' +
+      '<button class="del" data-act="del">×</button>' +
+      "</li>";
+  }
+
+  function render() {
+    var pending = state.todos.filter(function (t) { return !t.done; });
+    var html = "";
+
+    if (pending.length) {
+      html += pending.map(itemHtml).join("");
+    } else if (!state.shelved.length && !state.doneList.length) {
+      var emptyHtml = "今天还空着。<br>丢一件事给它吧。";
+      if (state.tip) emptyHtml += '<br><span class="hint">试试写：明天9点交作业</span>';
+      html += '<div class="empty">' + emptyHtml + "</div>";
+    }
+
+    if (state.shelved.length) {
+      html += '<li class="sec" data-act="toggleShelve"><span>搁着 ' + state.shelved.length + " 条</span><span>" +
+        (state.openShelve ? "收起" : "看看") + "</span></li>";
+      if (state.openShelve) {
+        html += state.shelved.map(function (t) {
+          return '<li class="sub-item" data-sid="' + t.id + '">' +
+            '<span class="s-txt">' + esc(t.text) + "</span>" +
+            (t.time ? '<span class="s-tm">' + esc(t.time) + "</span>" : "") +
+            '<button class="act" data-act="unshelve">拿回</button>' +
+            '<button class="act" data-act="dropshelve">×</button>' +
+            "</li>";
+        }).join("");
+      }
+    }
+
+    if (state.doneList.length) {
+      html += '<li class="sec" data-act="toggleDone"><span>今天清了 ' + state.doneList.length + " 件</span><span>" +
+        (state.openDone ? "收起" : "看看") + "</span></li>";
+      if (state.openDone) {
+        html += state.doneList.map(function (d) {
+          return '<li class="sub-item"><span class="s-txt">' + esc(d.text) + "</span>" +
+            '<span class="s-tm">' + esc(d.hm) + "</span></li>";
+        }).join("");
+      }
+    }
+
+    list.innerHTML = html;
+
+    if (state.carry && pending.length) {
+      carryText.textContent = "昨天剩 " + pending.length + " 条，还接着吗？";
+      carryBar.classList.add("show");
+    } else {
+      carryBar.classList.remove("show");
+    }
+
+    var full = pending.length >= MAX;
+    stat.textContent = state.doneToday > 0
+      ? "还剩 " + pending.length + " 条 · 完成 " + state.doneToday
+      : (pending.length ? "还剩 " + pending.length + " 条" : "今天还没安排");
+    addBtn.disabled = false;
+    addBtn.style.opacity = full ? ".55" : "1";
+    addBtn.textContent = full ? "排满了" : "丢给它";
+
+    updateAlertBar(pending);
+    listenRow.classList.toggle("show", state.listenDate !== todayStr() && pending.length > 0);
+  }
+
+  function alertWord(t, stage) {
+    if (t.kind === "deadline") {
+      if (stage >= 4) return "已过点";
+      if (stage === 3) return "还有 10 分钟";
+      if (stage === 2) return "还有 30 分钟";
+      return "还有 1 小时";
+    }
+    return stage >= 2 ? "过了 10 分钟" : "到点了";
+  }
+
+  function activeAlert(pending) {
+    var c = pending.filter(function (t) { return t.alertOn && !t.alertMuted && t.time; });
+    if (!c.length) return null;
+    c.sort(function (a, b) { return timeToMs(a) - timeToMs(b); });
+    return c[0];
+  }
+
+  var alertTodoId = null;
+  function raiseAlert(t, stage) {
+    t.alertOn = true;
+    t.alertMuted = false;
+    var short = t.text.length > 10 ? t.text.slice(0, 10) + "…" : t.text;
+    startTitleFlash(t.time + " " + short);
+    sysNotify(t, t.time + " " + alertWord(t, stage));
+    updateAlertBar(state.todos.filter(function (x) { return !x.done; }));
+    updateItemFlags();
+  }
+
+  function updateItemFlags() {
+    var items = list.querySelectorAll(".item");
+    for (var i = 0; i < items.length; i++) {
+      var id = items[i].getAttribute("data-id");
+      var t = state.todos.filter(function (x) { return x.id === id; })[0];
+      if (!t) continue;
+      var on = !t.done && t.alertOn;
+      items[i].classList.toggle("flag", !!on);
+      items[i].classList.toggle("over", !!(on && t.time && Date.now() >= timeToMs(t)));
+    }
+  }
+  function updateAlertBar(pending) {
+    var t = activeAlert(pending);
+    if (!t) {
+      alertBar.classList.remove("show", "over");
+      alertTodoId = null;
+      if (alertOn) stopTitleFlash();
+      return;
+    }
+    alertTodoId = t.id;
+    var over = Date.now() >= timeToMs(t);
+    var stage = t.kind === "deadline" ? (t.remindStage || 1) : (t.notifyCount || 1);
+    var more = pending.filter(function (x) { return x.alertOn && !x.alertMuted && x.id !== t.id; }).length;
+    alertText.textContent = (over ? "⚠ " : "⏰ ") + t.time + " " + t.text +
+      " · " + alertWord(t, stage) + (more ? "　另 " + more + " 件也到点了" : "");
+    alertBar.classList.add("show");
+    alertBar.classList.toggle("over", over);
+    if (!alertOn) {
+      var short = t.text.length > 10 ? t.text.slice(0, 10) + "…" : t.text;
+      startTitleFlash(t.time + " " + short);
+    }
+  }
+
+  function markDone(t) {
+    if (t.done) return;
+    ensureAudio();
+    t.done = true;
+    t.alertOn = false;
+    t.alertMuted = false;
+    state.doneToday += 1;
+
+    var now = new Date();
+    state.doneList.push({
+      text: t.text,
+      hm: pad2(now.getHours()) + ":" + pad2(now.getMinutes())
+    });
+
+    clearBtns();
+
+    var wasLong = Date.now() - (t.createdAt || Date.now()) > 24 * 3600 * 1000;
+    anim("act-spit");
+    puff(true);
+    setTimeout(function () { puff(false); }, 260);
+    drum(2);
+
+    var left = remain();
+    if (left === 0 && state.doneToday >= 2) {
+      setTimeout(function () {
+        anim("act-jump");
+        drum(3);
+        say(pick("doneAll").replace(/%n/g, state.doneToday));
+      }, 520);
+    } else {
+      say(wasLong ? pick("doneBig") : pick("doneSmall"));
+    }
+
+    save();
+    updateAlertBar(state.todos.filter(function (x) { return !x.done; }));
+    setTimeout(function () {
+      state.todos = state.todos.filter(function (x) { return !x.done; });
+      render(); save();
+    }, 900);
+  }
+
+  function updateSit() {
+    if (state.workingSince) {
+      var mins = Math.floor((Date.now() - state.workingSince) / 60000);
+      sitInfo.textContent = "已坐 " + mins + " 分钟";
+      workBtn.textContent = "先歇会儿";
+      workBtn.classList.add("on");
+    } else {
+      sitInfo.textContent = "";
+      workBtn.textContent = "我开始干活了";
+      workBtn.classList.remove("on");
+    }
+    quietBtn.textContent = state.quiet ? "今天安静了" : "今天别烦我";
+    quietBtn.classList.toggle("on", state.quiet);
+  }
+
+  addBtn.addEventListener("click", function () {
+    ensureAudio();
+    askNotify();
+    ensureToday();
+    var txt = textInput.value.trim();
+    if (!txt) { textInput.focus(); return; }
+    if (remain() >= MAX) { say(pick("full").replace(/%m/g, MAX)); return; }
+    var parsed = parseTask(txt);
+    var timeVal = timeInput.value || (parsed ? parsed.time : null);
+    var kind = timeInput.value ? "point" : (parsed ? parsed.kind : "point");
+    var dateVal = timeInput.value ? todayStr() : dayStr(parsed ? parsed.dayOffset : 0);
+    state.todos.push({
+      id: "t" + Date.now() + Math.random().toString(36).slice(2, 6),
+      text: txt, time: timeVal, kind: kind, date: dateVal, done: false,
+      createdAt: Date.now(), notifyCount: 0, remindStage: 0, lastRemind: 0
+    });
+    state.tip = false;
+    state.carry = false;
+    textInput.value = ""; timeInput.value = "";
+    render(); save();
+    drum(1);
+    anim("act-press");
+    puff(true);
+    setTimeout(function () { puff(false); }, 520);
+    var rec = pick("record").replace(/%n/g, remain());
+    if (parsed && !timeInput.value) {
+      var dayWord = parsed.dayOffset === 1 ? "明天 " : parsed.dayOffset === 2 ? "后天 " : parsed.dayOffset === 3 ? "大后天 " : "";
+      rec += " 记成 " + dayWord + parsed.time + (parsed.kind === "deadline" ? " 截止" : "") + " 了。";
+    }
+    say(rec);
+  });
+
+  textInput.addEventListener("keydown", function (e) { if (e.key === "Enter") addBtn.click(); });
+
+  var toastEl = $("toast"), toastTimer = null;
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastEl.classList.remove("show");
+  }
+  function undoToast(msg, fn) {
+    toastEl.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = msg;
+    var btn = document.createElement("button");
+    btn.textContent = "撤销";
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      hideToast();
+      fn();
+    });
+    toastEl.appendChild(span);
+    toastEl.appendChild(btn);
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 4500);
+  }
+
+  function beginEdit(li) {
+    if (li.querySelector(".edit-input")) return;
+    var id = li.getAttribute("data-id");
+    var t = state.todos.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+    var span = li.querySelector(".txt");
+    if (!span) return;
+    var inp = document.createElement("input");
+    inp.className = "edit-input";
+    inp.type = "text";
+    inp.maxLength = 24;
+    inp.value = t.text;
+    span.replaceWith(inp);
+    inp.focus();
+    inp.select();
+
+    var finished = false;
+    function finish(keep) {
+      if (finished) return;
+      finished = true;
+      if (keep) {
+        var v = inp.value.trim();
+        if (v && v !== t.text) {
+          t.text = v;
+          var p = parseTask(v);
+          if (p) {
+            t.time = p.time; t.kind = p.kind; t.date = dayStr(p.dayOffset);
+            t.remindStage = 0; t.notifyCount = 0;
+          }
+        }
+      }
+      render(); save();
+    }
+    inp.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); finish(true); }
+      else if (ev.key === "Escape") { ev.preventDefault(); finish(false); }
+    });
+    inp.addEventListener("blur", function () { finish(true); });
+    inp.addEventListener("click", function (ev) { ev.stopPropagation(); });
+  }
+
+  list.addEventListener("click", function (e) {
+    var actEl = e.target.closest("[data-act]");
+    var act = actEl ? actEl.getAttribute("data-act") : null;
+
+    if (act === "toggleShelve") { state.openShelve = !state.openShelve; render(); save(); return; }
+    if (act === "toggleDone") { state.openDone = !state.openDone; render(); save(); return; }
+
+    var sub = e.target.closest(".sub-item");
+    if (sub && (act === "unshelve" || act === "dropshelve")) {
+      var sid = sub.getAttribute("data-sid");
+      var st = state.shelved.filter(function (x) { return x.id === sid; })[0];
+      if (!st) return;
+      state.shelved = state.shelved.filter(function (x) { return x.id !== sid; });
+      if (act === "unshelve") {
+        if (remain() >= MAX) {
+          state.shelved.push(st);
+          say("先腾个位置吧，满了。");
+          return;
+        }
+        state.todos.push(st);
+        render(); save();
+        say("拿回来了。");
+      } else {
+        render(); save();
+        undoToast("拿掉了", function () { state.shelved.push(st); render(); save(); });
+      }
+      return;
+    }
+
+    if (!actEl) {
+      var li0 = e.target.closest(".item");
+      if (li0 && e.target.classList.contains("txt")) beginEdit(li0);
+      return;
+    }
+
+    var li = e.target.closest(".item");
+    if (!li) return;
+    var id = li.getAttribute("data-id");
+    var t = state.todos.filter(function (x) { return x.id === id; })[0];
+    if (!t) return;
+
+    if (act === "del") {
+      state.todos = state.todos.filter(function (x) { return x.id !== id; });
+      render(); save();
+      undoToast("拿掉了", function () { state.todos.push(t); render(); save(); });
+      return;
+    }
+    if (act === "shelve") {
+      state.todos = state.todos.filter(function (x) { return x.id !== id; });
+      state.shelved.push(t);
+      render(); save();
+      say("行，先搁着。");
+      return;
+    }
+    if (act === "done") {
+      markDone(t);
+      li.classList.add("done");
+    }
+  });
+
+  workBtn.addEventListener("click", function () {
+    ensureAudio();
+    if (state.workingSince) {
+      state.workingSince = null; state.sitNotified = false;
+      say("歇会儿吧。");
+    } else {
+      state.workingSince = Date.now(); state.sitNotified = false;
+      say("行。阿兜看着时间。");
+      drum(1);
+    }
+    updateSit(); save();
+  });
+
+  avoidBtn.addEventListener("click", function () {
+    ensureAudio();
+    state.avoidCount += 1;
+    if (state.avoidCount >= 3) {
+      say("行。阿兜就蹲这儿，不问了。");
+    } else {
+      say(pick("avoid"));
+      setTimeout(function () {
+        if (state.avoidCount < 3) say(stepLine());
+      }, 20000);
+    }
+    save();
+  });
+
+  quietBtn.addEventListener("click", function () {
+    ensureAudio();
+    state.quiet = !state.quiet;
+    say(state.quiet ? "行，今天阿兜不出声。" : "阿兜回来了。");
+    updateSit(); save();
+  });
+
+  carryYes.addEventListener("click", function () {
+    state.carry = false;
+    render(); save();
+    say("行，接着来。");
+  });
+
+  carryNo.addEventListener("click", function () {
+    state.todos = [];
+    state.carry = false;
+    state.doneToday = 0;
+    render(); save();
+    say("行。那就从今天开始。");
+    drum(1);
+  });
+
+  function icsPad(n) { return (n < 10 ? "0" : "") + n; }
+  function icsDate(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + icsPad(d.getMonth() + 1) + icsPad(d.getDate()) + "T" +
+      icsPad(d.getHours()) + icsPad(d.getMinutes()) + "00";
+  }
+  function icsEsc(s) {
+    return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+  function buildIcs() {
+    var items = state.todos.filter(function (t) { return !t.done && t.time; });
+    if (!items.length) return "";
+    var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//adou//CN", "CALSCALE:GREGORIAN"];
+    items.forEach(function (t, i) {
+      var T = timeToMs(t);
+      out.push("BEGIN:VEVENT");
+      out.push("UID:adou" + i + "-" + T + "@adou");
+      out.push("DTSTAMP:" + icsDate(Date.now()));
+      out.push("DTSTART:" + icsDate(T));
+      out.push("DTEND:" + icsDate(T + 30 * 60000));
+      out.push("SUMMARY:" + icsEsc("阿兜｜" + t.text));
+      // 和网页端对齐：截止型提前 1 小时 / 30 分钟 / 10 分钟各响一次；时刻型到点、10 分钟后各一次
+      var triggers = t.kind === "deadline" ? ["-PT1H", "-PT30M", "-PT10M"] : ["PT0M", "PT10M"];
+      triggers.forEach(function (tr) {
+        out.push("BEGIN:VALARM");
+        out.push("TRIGGER:" + tr);
+        out.push("ACTION:DISPLAY");
+        out.push("DESCRIPTION:" + icsEsc(t.text));
+        out.push("END:VALARM");
+      });
+      out.push("END:VEVENT");
+    });
+    out.push("END:VCALENDAR");
+    return out.join("\r\n");
+  }
+
+  calBtn.addEventListener("click", function () {
+    ensureAudio();
+    var body = buildIcs();
+    if (!body) {
+      say("现在还没有带时间的事。写一句带时间的，比如「11:30前交作业」。");
+      return;
+    }
+    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "阿兜的提醒.ics";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 2000);
+    drum(1);
+    say("导出来了。点开它，手机会问你要不要加进日历。");
+  });
+
+  testDrum.addEventListener("click", function () {
+    ensureAudio();
+    askNotify();
+    if (!actx) { say("这台设备不让播放声音，气泡还是会照常来的。"); return; }
+    drum(1);
+    anim("act-press");
+    say("这两下，就是它提醒你的声音。听不见就把系统音量开大点。");
+  });
+
+  alertDone.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var t = state.todos.filter(function (x) { return x.id === alertTodoId; })[0];
+    if (!t) { alertBar.classList.remove("show"); return; }
+    markDone(t);
+  });
+
+  alertLater.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var t = state.todos.filter(function (x) { return x.id === alertTodoId; })[0];
+    if (!t) { alertBar.classList.remove("show"); return; }
+    t.alertMuted = true;
+    save();
+    updateAlertBar(state.todos.filter(function (x) { return !x.done; }));
+    say("行，挂着。它还在那儿。");
+  });
+
+  listenPlay.addEventListener("click", function (e) {
+    e.stopPropagation();
+    ensureAudio();
+    askNotify();
+    drum(1);
+    anim("act-press");
+    state.listenDate = todayStr();
+    save();
+  });
+
+  listenOk.addEventListener("click", function (e) {
+    e.stopPropagation();
+    askNotify();
+    state.listenDate = todayStr();
+    save();
+    listenRow.classList.remove("show");
+  });
+
+  adou.addEventListener("click", function () {
+    ensureAudio();
+    anim("act-press");
+    drum(1);
+    say(remain() === 0 && state.doneToday === 0 ? "今天几条？" : pick("poke"));
+  });
+
+  bubble.addEventListener("click", function () { clearBtns(); bubble.classList.remove("show"); });
+  bubble.addEventListener("mouseenter", function () { hoverBubble = true; });
+  bubble.addEventListener("mouseleave", function () {
+    hoverBubble = false;
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(function () { bubble.classList.remove("show"); }, 6000);
+  });
+
+  document.addEventListener("pointerdown", function once() {
+    ensureAudio();
+    document.removeEventListener("pointerdown", once);
+  });
+
+  function timeToMs(t) {
+    if (typeof t === "string") t = { time: t };
+    var p = t.time.split(":");
+    var d = t.date ? parseDate(t.date) : new Date();
+    d.setHours(parseInt(p[0], 10), parseInt(p[1], 10), 0, 0);
+    return d.getTime();
+  }
+
+  function sayDeadline(t, stage) {
+    var g = stage === 1 ? "askDeadline1" : stage === 2 ? "askDeadline2" : "askDeadline3";
+    sayAction(pick(g).replace(/%t/g, t.time), [
+      { label: "已完成", fn: function () { markDone(t); } },
+      { label: "未完成", fn: function () { say(pick("notYet")); } }
+    ]);
+  }
+
+  function remindPass() {
+    if (state.quiet) return;
+    var now = Date.now();
+    state.todos.forEach(function (t) {
+      if (t.done || !t.time) return;
+      var T = timeToMs(t);
+      var stage = 0;
+
+      if (t.kind === "deadline") {
+        if (now >= T) stage = 4;
+        else if (now >= T - 10 * 60000) stage = 3;
+        else if (now >= T - 30 * 60000) stage = 2;
+        else if (now >= T - 60 * 60000) stage = 1;
+
+        if (stage >= 1 && stage <= 3 && stage > (t.remindStage || 0)) {
+          t.remindStage = stage;
+          drum(1); anim("act-press");
+          sayDeadline(t, stage);
+          raiseAlert(t, stage);
+          save();
+        }
+      } else {
+        if (now >= T + 2 * 3600 * 1000) return;
+        stage = now >= T + 10 * 60000 ? 2 : now >= T ? 1 : 0;
+        if (stage >= 1 && stage > (t.notifyCount || 0)) {
+          t.notifyCount = stage;
+          drum(1); anim("act-press");
+          say(pick("pointOn").replace(/%t/g, t.time));
+          raiseAlert(t, stage);
+          save();
+        }
+      }
+    });
+  }
+
+  setInterval(function () {
+    if (ensureToday()) { render(); }
+    updateSit();
+    remindPass();
+    if (alertOn) updateAlertBar(state.todos.filter(function (t) { return !t.done; }));
+
+    if (state.workingSince && !state.sitNotified) {
+      var mins = (Date.now() - state.workingSince) / 60000;
+      if (mins >= 50) {
+        state.sitNotified = true;
+        if (!state.quiet) {
+          drum(1); anim("act-press");
+          say(pick("sit"));
+        }
+        save();
+      }
+    }
+  }, 1000);
+
+  load();
+  render();
+  updateSit();
+
+  setTimeout(function () {
+    say("阿兜在这儿。有事就丢给我，阿兜替你兜着。");
+  }, 900);
+
+  window.addEventListener("beforeunload", save);
+})();
+</script>
+</body>
+</html>
