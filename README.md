@@ -2,7 +2,7 @@
 
 这是一个网页上的待办小工具。卡通形象是只仓鼠，蹲在页面右上角。
 
-<img src="https://raw.githubusercontent.com/ffffeii/adou/main/assets/screenshot.png" width="340" alt="阿兜界面">
+<img src="assets/screenshot.png" width="340" alt="阿兜界面">
 
 为什么取名为「阿兜」：事情丢给我，我替你兜着。
 
