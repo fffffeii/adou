@@ -1162,6 +1162,35 @@
     return out.join("\r\n");
   }
 
+  function icsFileName() {
+    return "阿兜的提醒.ics";
+  }
+
+  function icsFile(body) {
+    try {
+      return new File([body], icsFileName(), { type: "text/calendar", lastModified: Date.now() });
+    } catch (e) { return null; }
+  }
+
+  // 把日历文件直接交给系统：优先走系统分享（会弹出"用什么打开"），退回到浏览器打开，最后才是下载
+  function handOverIcs(body, inApp) {
+    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var w = null;
+    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+    if (!w) {
+      try {
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = icsFileName();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) {}
+    }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 90000);
+  }
+
   calBtn.addEventListener("click", function () {
     ensureAudio();
     var body = buildIcs();
@@ -1169,19 +1198,30 @@
       say("现在还没有带时间的事。写一句带时间的，比如「11:30前交作业」。");
       return;
     }
-    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "阿兜的提醒.ics";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () {
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 2000);
+
+    var ua = navigator.userAgent || "";
+    var inApp = /MicroMessenger|QQ\/|DingTalk|Weibo|doubao|AlipayClient/i.test(ua);
+    var file = icsFile(body);
+
+    if (file && navigator.canShare && !inApp && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "阿兜的提醒" }).then(function () {
+        say("发出去了。在列表里挑「日历」，它会问你要不要加入。");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        handOverIcs(body, inApp);
+        say("换个方式给你了：如果弹出「用什么打开」，选日历。");
+      });
+      drum(1);
+      return;
+    }
+
+    handOverIcs(body, inApp);
     drum(1);
-    say("导出来了。点开它，手机会问你要不要加进日历。");
+    if (inApp) {
+      say("如果什么都没弹出来，是这类 App 把文件拦了。点右上角「…」→ 在浏览器打开，再来一次。");
+    } else {
+      say("弹出来了吗？选「日历」。没弹的话，换成 Chrome 或 Safari 打开这个页面再试。");
+    }
   });
 
   testDrum.addEventListener("click", function () {
