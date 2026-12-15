@@ -1127,10 +1127,11 @@
   });
 
   function icsPad(n) { return (n < 10 ? "0" : "") + n; }
-  function icsDate(ms) {
+  // 日历文件里统一用 UTC（结尾带 Z）写时间，任何日历都不会再把它当本地时间错位
+  function icsUTC(ms) {
     var d = new Date(ms);
-    return d.getFullYear() + icsPad(d.getMonth() + 1) + icsPad(d.getDate()) + "T" +
-      icsPad(d.getHours()) + icsPad(d.getMinutes()) + "00";
+    return d.getUTCFullYear() + icsPad(d.getUTCMonth() + 1) + icsPad(d.getUTCDate()) + "T" +
+      icsPad(d.getUTCHours()) + icsPad(d.getUTCMinutes()) + icsPad(d.getUTCSeconds()) + "Z";
   }
   function icsEsc(s) {
     return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -1138,22 +1139,29 @@
   function buildIcs() {
     var items = state.todos.filter(function (t) { return !t.done && t.time; });
     if (!items.length) return "";
-    var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//adou//CN", "CALSCALE:GREGORIAN"];
+    var out = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//adou//CN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:阿兜"
+    ];
     items.forEach(function (t, i) {
       var T = timeToMs(t);
       out.push("BEGIN:VEVENT");
       out.push("UID:adou" + i + "-" + T + "@adou");
-      out.push("DTSTAMP:" + icsDate(Date.now()));
-      out.push("DTSTART:" + icsDate(T));
-      out.push("DTEND:" + icsDate(T + 30 * 60000));
+      out.push("DTSTAMP:" + icsUTC(Date.now()));
+      out.push("DTSTART:" + icsUTC(T));
+      out.push("DTEND:" + icsUTC(T + 30 * 60000));
       out.push("SUMMARY:" + icsEsc("阿兜｜" + t.text));
       // 和网页端对齐：截止型提前 1 小时 / 30 分钟 / 10 分钟各响一次；时刻型到点、10 分钟后各一次
       var triggers = t.kind === "deadline" ? ["-PT1H", "-PT30M", "-PT10M"] : ["PT0M", "PT10M"];
       triggers.forEach(function (tr) {
         out.push("BEGIN:VALARM");
-        out.push("TRIGGER:" + tr);
         out.push("ACTION:DISPLAY");
         out.push("DESCRIPTION:" + icsEsc(t.text));
+        out.push("TRIGGER;RELATED=START:" + tr);
         out.push("END:VALARM");
       });
       out.push("END:VEVENT");
