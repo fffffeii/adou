@@ -1172,23 +1172,38 @@
     } catch (e) { return null; }
   }
 
-  // 把日历文件直接交给系统：优先走系统分享（会弹出"用什么打开"），退回到浏览器打开，最后才是下载
-  function handOverIcs(body, inApp) {
-    var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var w = null;
-    try { w = window.open(url, "_blank"); } catch (e) { w = null; }
-    if (!w) {
-      try {
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = icsFileName();
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } catch (e) {}
+  // 打开"用别的应用打开"面板：优先把文件交给系统分享；不行就走下载，绝不在当前页跳转
+  function downloadIcs(body) {
+    try {
+      var blob = new Blob([body], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = icsFileName();
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function handOverIcs(body) {
+    var file = icsFile(body);
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "阿兜的提醒" }).then(function () {
+        say("发出去了。在列表里挑「日历」，它会问你要不要加入。");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        if (downloadIcs(body)) {
+          say("存成文件了。点通知栏或下载列表里那个「阿兜的提醒.ics」，手机会问用什么打开。");
+        }
+      });
+      return "share";
     }
-    setTimeout(function () { URL.revokeObjectURL(url); }, 90000);
+    downloadIcs(body);
+    return "download";
   }
 
   calBtn.addEventListener("click", function () {
@@ -1201,26 +1216,16 @@
 
     var ua = navigator.userAgent || "";
     var inApp = /MicroMessenger|QQ\/|DingTalk|Weibo|doubao|AlipayClient/i.test(ua);
-    var file = icsFile(body);
+    drum(1);
 
-    if (file && navigator.canShare && !inApp && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: "阿兜的提醒" }).then(function () {
-        say("发出去了。在列表里挑「日历」，它会问你要不要加入。");
-      }).catch(function (err) {
-        if (err && err.name === "AbortError") return;
-        handOverIcs(body, inApp);
-        say("换个方式给你了：如果弹出「用什么打开」，选日历。");
-      });
-      drum(1);
+    if (inApp) {
+      say("这类 App 会把日历文件拦下来。点右上角「…」→ 在浏览器打开，再来一次。");
       return;
     }
 
-    handOverIcs(body, inApp);
-    drum(1);
-    if (inApp) {
-      say("如果什么都没弹出来，是这类 App 把文件拦了。点右上角「…」→ 在浏览器打开，再来一次。");
-    } else {
-      say("弹出来了吗？选「日历」。没弹的话，换成 Chrome 或 Safari 打开这个页面再试。");
+    var way = handOverIcs(body);
+    if (way === "download") {
+      say("存成「阿兜的提醒.ics」了。在下载列表里点它一下，手机会问用什么打开，选日历。");
     }
   });
 
